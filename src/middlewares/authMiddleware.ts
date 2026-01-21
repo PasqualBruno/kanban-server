@@ -1,16 +1,13 @@
-import { NextFunction, Request, Response } from "express";
+import { NextFunction, Response } from "express";
 import jwt from "jsonwebtoken";
+import { AuthRequest, TokenPayload } from "../interfaces/auth.interface";
 import User from "../models/User";
-
-interface AuthRequest extends Request {
-  user?: any;
-}
 
 export const protect = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction,
-) => {
+): Promise<void> => {
   let token;
 
   if (
@@ -19,7 +16,10 @@ export const protect = async (
   ) {
     try {
       token = req.headers.authorization.split(" ")[1];
-      const decoded: any = jwt.verify(token, process.env.JWT_SECRET!);
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET!,
+      ) as TokenPayload;
       req.user = await User.findById(decoded.id).select("-password");
       next();
     } catch (error) {
